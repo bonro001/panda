@@ -125,7 +125,7 @@ static void tick_handler(void) {
     heartbeat_tick_counter += 1U;
 
     // start the siren early on power loss while engaged
-    if (safety.heartbeat_engaged && (heartbeat_tick_counter > 2U) && (current_board->read_voltage_mV() < 6000U)) {
+    if ((safety.heartbeat_engaged || safety.heartbeat_steering_only) && (heartbeat_tick_counter > 2U) && (current_board->read_voltage_mV() < 6000U)) {
       siren_countdown = 3U;
     }
 
@@ -166,7 +166,7 @@ static void tick_handler(void) {
         fault_occurred_value(FAULT_TIMER, tick_dt);
       }
       // set green LED to be controls allowed
-      led_set(LED_GREEN, safety.controls_allowed);
+      led_set(LED_GREEN, safety.controls_allowed || safety.honda_steering_only);
 
       // turn off the blue LED, turned on by CAN
       // unless we are in power saving mode
@@ -203,7 +203,7 @@ static void tick_handler(void) {
           puth(heartbeat_counter);
           print(" seconds. Safety is set to SILENT mode.\n");
 
-          if (safety.heartbeat_engaged) {
+          if (safety.heartbeat_engaged || safety.heartbeat_steering_only) {
             siren_countdown = 3U;
           }
 
@@ -215,6 +215,7 @@ static void tick_handler(void) {
           // clear heartbeat engaged state
           mpu_safety_open();
           safety_heartbeat(false);
+          safety_lateral_heartbeat(false);
           mpu_safety_close();
 
           if (safety_setup.current_safety_mode != SAFETY_SILENT) {

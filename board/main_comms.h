@@ -24,6 +24,7 @@ static int get_health_pkt(void *dat) {
   health->flags_pkt |= ignition_can ? HEALTH_FLAG_IGNITION_CAN : 0U;
   health->flags_pkt |= safety.controls_allowed ? HEALTH_FLAG_CONTROLS_ALLOWED : 0U;
   health->flags_pkt |= safety.honda_steering_only ? HEALTH_FLAG_STEERING_ONLY_ALLOWED : 0U;
+  health->flags_pkt |= honda_steering_only_ready() ? HEALTH_FLAG_STEERING_ONLY_READY : 0U;
   health->flags_pkt |= power_save_enabled ? HEALTH_FLAG_POWER_SAVE_ENABLED : 0U;
   health->flags_pkt |= heartbeat_lost ? HEALTH_FLAG_HEARTBEAT_LOST : 0U;
   health->flags_pkt |= safety.safety_rx_checks_invalid ? HEALTH_FLAG_SAFETY_RX_CHECKS_INVALID : 0U;
